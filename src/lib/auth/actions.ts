@@ -14,8 +14,8 @@ type UserRole = "patient" | "professional" | "studio_admin";
 // ─── Helpers ─────────────────────────────────────────────────────────
 
 /** Build the absolute callback URL for OAuth / email confirmation */
-function getCallbackUrl(authPath: string): string {
-  const headersList = headers();
+async function getCallbackUrl(authPath: string): Promise<string> {
+  const headersList = await headers();
   const host = headersList.get("host") || "localhost:3000";
   const protocol = host.startsWith("localhost") ? "http" : "https";
   return `${protocol}://${host}${authPath}/callback`;
@@ -50,7 +50,7 @@ function getAuthBasePath(role: UserRole): string {
 // ─── Sign Up ─────────────────────────────────────────────────────────
 
 export async function signUp(formData: FormData): Promise<AuthResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -71,7 +71,7 @@ export async function signUp(formData: FormData): Promise<AuthResult> {
     metadata.studio_name = studioName;
   }
 
-  const callbackUrl = getCallbackUrl(getAuthBasePath(role));
+  const callbackUrl = await getCallbackUrl(getAuthBasePath(role));
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -94,7 +94,7 @@ export async function signUp(formData: FormData): Promise<AuthResult> {
 // ─── Sign In (email + password) ──────────────────────────────────────
 
 export async function signIn(formData: FormData): Promise<AuthResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -116,11 +116,11 @@ export async function signIn(formData: FormData): Promise<AuthResult> {
 // ─── Sign In with Google OAuth ───────────────────────────────────────
 
 export async function signInWithGoogle(formData: FormData): Promise<AuthResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const role = formData.get("role") as UserRole;
   const nextPath = formData.get("next") as string | null;
-  const callbackUrl = getCallbackUrl(getAuthBasePath(role));
+  const callbackUrl = await getCallbackUrl(getAuthBasePath(role));
 
   // Pass role in querystring so callback can set it in metadata
   const redirectTo = `${callbackUrl}?role=${role}${nextPath ? `&next=${encodeURIComponent(nextPath)}` : ""}`;
@@ -150,7 +150,7 @@ export async function signInWithGoogle(formData: FormData): Promise<AuthResult> 
 // ─── Sign Out ────────────────────────────────────────────────────────
 
 export async function signOut(): Promise<void> {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
 }

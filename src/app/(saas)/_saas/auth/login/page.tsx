@@ -1,10 +1,11 @@
 import { AuthForm } from "@/components/auth/auth-form";
 
 interface Props {
-  searchParams: { next?: string };
+  searchParams: Promise<{ next?: string }>;
 }
 
-export default function SaasLoginPage({ searchParams }: Props) {
+export default async function SaasLoginPage(props: Props) {
+  const searchParams = await props.searchParams;
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <AuthForm
